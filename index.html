@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedElite Digital Clinic</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#f8fafc;color:#0f172a;overflow-x:hidden}
+html{scroll-behavior:smooth}
+
+/* NAV */
+nav{
+position:fixed;width:100%;top:0;left:0;
+display:flex;justify-content:space-between;align-items:center;
+padding:18px 40px;background:#ffffffcc;
+backdrop-filter:blur(12px);z-index:1000;
+box-shadow:0 4px 20px rgba(0,0,0,0.05)
+}
+.logo{font-size:22px;font-weight:700;color:#2563eb}
+nav ul{display:flex;list-style:none}
+nav ul li{margin-left:25px}
+nav ul li a{text-decoration:none;color:#0f172a;font-weight:500;position:relative}
+nav ul li a::after{
+content:"";position:absolute;bottom:-6px;left:0;width:0;height:2px;
+background:#2563eb;transition:0.3s}
+nav ul li a:hover::after{width:100%}
+
+/* BUTTON */
+.btn{
+display:inline-block;padding:12px 28px;margin-top:20px;
+border:2px solid #2563eb;background:transparent;
+color:#2563eb;font-weight:600;border-radius:8px;
+transition:0.4s;text-decoration:none;cursor:pointer
+}
+.btn:hover{
+background:#2563eb;color:#fff;
+transform:scale(1.08);
+box-shadow:0 0 25px rgba(37,99,235,0.4)
+}
+
+/* HERO */
+#hero{height:100vh;position:relative}
+.hero-text{
+position:absolute;top:50%;left:50%;
+transform:translate(-50%,-50%);
+text-align:center;max-width:800px}
+.hero-text h1{font-size:48px}
+.hero-text p{margin-top:15px;color:#475569}
+
+/* SECTION */
+section{padding:100px 40px;text-align:center}
+.section-title{font-size:34px;margin-bottom:40px;color:#2563eb}
+
+/* SERVICES */
+.services{display:flex;flex-wrap:wrap;justify-content:center}
+.card{
+background:#fff;padding:30px;margin:15px;width:280px;
+border-radius:16px;transition:0.4s;
+box-shadow:0 10px 25px rgba(0,0,0,0.05)
+}
+.card:hover{
+transform:translateY(-10px);
+box-shadow:0 20px 40px rgba(37,99,235,0.2)
+}
+
+/* FORM */
+form{max-width:500px;margin:auto}
+input,select,textarea{
+width:100%;padding:12px;margin:10px 0;
+border:1px solid #e2e8f0;border-radius:8px
+}
+input:focus,textarea:focus{outline:2px solid #2563eb}
+
+/* DASHBOARD */
+.dashboard{
+display:none;
+padding:40px;background:#ffffff;
+position:fixed;top:0;left:0;width:100%;height:100%;
+overflow:auto;z-index:2000
+}
+.dashboard h2{margin-bottom:20px}
+.booking-item{
+background:#f1f5f9;padding:15px;margin:10px 0;
+border-radius:10px;text-align:left
+}
+
+/* MOBILE */
+@media(max-width:768px){
+.hero-text h1{font-size:30px}
+nav{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="logo">MedElite Clinic</div>
+<ul>
+<li><a href="#services">Services</a></li>
+<li><a href="#appointment">Appointment</a></li>
+<li><a href="#" onclick="openLogin()">Admin</a></li>
+</ul>
+</nav>
+
+<div id="hero"></div>
+
+<div class="hero-text">
+<h1>Premium Digital Healthcare Platform</h1>
+<p>Luxury white medical system ready to sell</p>
+<a href="#appointment" class="btn">Book Appointment</a>
+</div>
+
+<section id="services">
+<h2 class="section-title">Our Specialities</h2>
+<div class="services">
+<div class="card"><h3>Cardiology</h3></div>
+<div class="card"><h3>Orthopedics</h3></div>
+<div class="card"><h3>Pediatrics</h3></div>
+<div class="card"><h3>Dermatology</h3></div>
+</div>
+</section>
+
+<section id="appointment">
+<h2 class="section-title">Book Appointment</h2>
+<form id="appointmentForm">
+<input type="text" id="name" placeholder="Full Name" required>
+<input type="email" id="email" placeholder="Email" required>
+<select id="department">
+<option>Cardiology</option>
+<option>Orthopedics</option>
+<option>Pediatrics</option>
+<option>Dermatology</option>
+</select>
+<textarea id="message" placeholder="Describe your issue"></textarea>
+<button class="btn" type="submit">Confirm Booking</button>
+</form>
+<br>
+<button class="btn" onclick="whatsappBooking()">WhatsApp Booking</button>
+<button class="btn" onclick="upiPayment()">Pay via UPI</button>
+<p id="successMsg"></p>
+</section>
+
+<div class="dashboard" id="dashboard">
+<h2>Admin Dashboard</h2>
+<button class="btn" onclick="closeDashboard()">Close</button>
+<div id="bookingList"></div>
+</div>
+
+<script>
+/* 3D HERO */
+let scene=new THREE.Scene();
+let camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+let renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.getElementById("hero").appendChild(renderer.domElement);
+
+let geometry=new THREE.IcosahedronGeometry(2,1);
+let material=new THREE.MeshStandardMaterial({color:0x2563eb,metalness:0.6,roughness:0.2});
+let shape=new THREE.Mesh(geometry,material);
+scene.add(shape);
+
+let light=new THREE.PointLight(0xffffff,1);
+light.position.set(5,5,5);
+scene.add(light);
+
+camera.position.z=6;
+
+function animate(){
+requestAnimationFrame(animate);
+shape.rotation.x+=0.01;
+shape.rotation.y+=0.01;
+renderer.render(scene,camera);
+}
+animate();
+
+/* BOOKING STORAGE */
+document.getElementById("appointmentForm").addEventListener("submit",function(e){
+e.preventDefault();
+let booking={
+name:name.value,
+email:email.value,
+department:department.value,
+message:message.value,
+date:new Date().toLocaleString()
+};
+let bookings=JSON.parse(localStorage.getItem("appointments")||"[]");
+bookings.push(booking);
+localStorage.setItem("appointments",JSON.stringify(bookings));
+successMsg.innerText="Appointment Booked Successfully!";
+this.reset();
+});
+
+/* ADMIN LOGIN SIMULATION */
+function openLogin(){
+let pass=prompt("Enter Admin Password:");
+if(pass==="admin123"){
+loadBookings();
+document.getElementById("dashboard").style.display="block";
+}else{
+alert("Wrong Password");
+}
+}
+function closeDashboard(){
+document.getElementById("dashboard").style.display="none";
+}
+function loadBookings(){
+let bookings=JSON.parse(localStorage.getItem("appointments")||"[]");
+let list=document.getElementById("bookingList");
+list.innerHTML="";
+bookings.forEach((b,i)=>{
+list.innerHTML+=`
+<div class="booking-item">
+<b>${b.name}</b><br>
+${b.email}<br>
+${b.department}<br>
+${b.message}<br>
+${b.date}
+</div>
+`;
+});
+}
+
+/* WHATSAPP */
+function whatsappBooking(){
+let number="919999999999"; // EDIT LATER
+window.open(`https://wa.me/${number}`,'_blank');
+}
+
+/* UPI */
+function upiPayment(){
+let upi="doctor@upi"; // EDIT LATER
+alert("Send payment to UPI ID: "+upi);
+}
+</script>
+
+</body>
+</html>
